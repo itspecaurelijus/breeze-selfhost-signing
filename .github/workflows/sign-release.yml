@@ -992,6 +992,9 @@ jobs:
           official_trust = {
               a["name"]: a.get("platformTrust") for a in official.get("assets", [])
           }
+          official_edition = {
+              a["name"]: a.get("edition") for a in official.get("assets", [])
+          }
           mirrored = [
               line
               for line in (attest_dir / "mirrored.txt").read_text(encoding="utf8").splitlines()
@@ -1038,12 +1041,15 @@ jobs:
                           f"mirrored asset {name} has no platformTrust in the verified "
                           "official manifest — refusing to invent one"
                       )
-              assets.append({
+              entry = {
                   "name": name,
                   "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
                   "size": path.stat().st_size,
                   "platformTrust": trust,
-              })
+              }
+              if official_edition.get(name):
+                  entry["edition"] = official_edition[name]
+              assets.append(entry)
 
           manifest = {
               "schemaVersion": 1,
